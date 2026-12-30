@@ -117,7 +117,7 @@ export default {
   <aside
     id="sidebar"
     class="kt-sidebar fixed bottom-0 start-0 top-0 z-50 flex max-w-[85vw] shrink-0 flex-col items-stretch border-e border-e-border bg-background transition-transform duration-300 lg:z-40 lg:max-w-none lg:translate-x-0"
-    :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
+    :class="[isOpen ? 'translate-x-0' : '-translate-x-full', { 'app-sidebar-collapsed': isCollapsed }]"
     aria-label="Navegación principal"
   >
     <div id="sidebar_header" class="kt-sidebar-header relative flex shrink-0 items-center justify-between px-3 lg:px-6">
@@ -166,6 +166,7 @@ export default {
           <div class="kt-menu-item" :class="{ active: isRouteActive('/') }">
             <NuxtLink
               to="/"
+              title="Resumen"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px]"
               :class="isRouteActive('/') ? 'bg-accent/60 text-primary' : 'text-foreground hover:bg-accent/60 hover:text-primary'"
               @click="$emit('close')"
@@ -180,6 +181,7 @@ export default {
           <div class="kt-menu-item">
             <NuxtLink
               to="/#estado"
+              title="Estado del sistema"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
               @click="$emit('close')"
             >
@@ -193,6 +195,7 @@ export default {
           <div class="kt-menu-item">
             <NuxtLink
               to="/#actividad"
+              title="Actividad"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
               @click="$emit('close')"
             >
@@ -222,6 +225,7 @@ export default {
             <template v-if="modulo.sub_modulos && modulo.sub_modulos.length">
               <button
                 type="button"
+                :title="modulo.modulo_nombre"
                 class="kt-menu-link flex w-full grow cursor-pointer items-center gap-[10px] border border-transparent px-[10px] py-[6px] text-start text-foreground hover:text-primary"
                 :aria-expanded="isModuloOpen(modulo.modulo_id)"
                 @click="toggleModulo(modulo.modulo_id)"
@@ -242,6 +246,7 @@ export default {
                 <div v-for="subModulo in modulo.sub_modulos" :key="subModulo.sub_modulo_id" class="kt-menu-item">
                   <NuxtLink
                     :to="subModulo.sub_modulo_ruta || '/'"
+                    :title="subModulo.sub_modulo_nombre"
                     class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px]"
                     :class="isRouteActive(subModulo.sub_modulo_ruta) ? 'bg-accent/60 font-semibold text-primary' : 'text-foreground hover:bg-accent/60 hover:text-primary'"
                     @click="$emit('close')"
@@ -277,6 +282,7 @@ export default {
               href="/backend/health/getHealth"
               target="_blank"
               rel="noreferrer"
+              title="Estado de la API"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
               @click="$emit('close')"
             >

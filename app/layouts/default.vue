@@ -49,6 +49,8 @@ export default {
     },
 
     '$route.path'() {
+      this.isSidebarOpen = false
+
       if (!this.isAuthRoute) {
         this.$nextTick(() => this.refreshData({ silent: true }))
       }
@@ -56,6 +58,8 @@ export default {
   },
 
   async mounted() {
+    window.addEventListener('resize', this.handleViewportResize)
+
     this.isSidebarCollapsed = window.localStorage.getItem('kt-sidebar-collapse') === '1'
 
     if (this.isSidebarCollapsed) {
@@ -78,11 +82,18 @@ export default {
   },
 
   beforeUnmount() {
+    window.removeEventListener('resize', this.handleViewportResize)
     document.body.style.overflow = ''
     document.body.classList.remove('kt-sidebar-collapse')
   },
 
   methods: {
+    handleViewportResize() {
+      if (window.innerWidth >= 1024 && this.isSidebarOpen) {
+        this.isSidebarOpen = false
+      }
+    },
+
     refreshData(options = {}) {
       if (this.isAuthRoute) {
         return
