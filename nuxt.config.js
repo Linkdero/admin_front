@@ -74,8 +74,14 @@ export default defineNuxtConfig({
       },
       title: 'Admin · Panel de control',
       meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, shrink-to-fit=no' },
         { name: 'description', content: 'Panel de administración SPA para el ERP.' },
         { name: 'theme-color', content: '#1b84ff' },
+      ],
+      script: [
+        {
+          innerHTML: `(function(){try{var t=localStorage.getItem('kt-theme')||document.documentElement.getAttribute('data-kt-theme-mode')||'light';if(t==='system'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(t);document.documentElement.setAttribute('data-kt-theme-mode',t)}catch(e){}})();`,
+        },
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/metronic/assets/media/app/favicon-32x32.png' },

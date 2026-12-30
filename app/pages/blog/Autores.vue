@@ -130,7 +130,7 @@ export default {
 </script>
 
 <template>
-  <div class="kt-container-fixed">
+  <div class="kt-container-fluid">
     <div class="flex flex-wrap items-center justify-between gap-4 pb-7.5">
       <div>
         <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Blog</p>
@@ -149,7 +149,7 @@ export default {
       <span>{{ pageError }}</span>
     </div>
 
-    <div class="kt-card mb-5">
+    <div class="kt-card mb-5 min-w-0">
       <div class="kt-card-content flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
         <input v-model="buscar" class="kt-input sm:max-w-xs" placeholder="Buscar autor por nombre" @keyup.enter="getAutores">
         <button type="button" class="kt-btn kt-btn-outline" @click="getAutores">
@@ -160,9 +160,9 @@ export default {
       </div>
     </div>
 
-    <div class="kt-card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="kt-table w-full text-left text-sm">
+    <div class="kt-card min-w-0 overflow-hidden">
+      <div class="app-scrollbar min-w-0 overflow-x-auto">
+        <table class="kt-table min-w-[760px] w-full text-left text-sm">
           <thead class="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
               <th class="px-5 py-3 font-medium">Autor</th>
@@ -175,26 +175,28 @@ export default {
           <tbody>
             <tr v-for="autor in autores" :key="autor.autor_id" class="border-b border-border last:border-b-0">
               <td class="px-5 py-4">
-                <p class="font-semibold text-mono">{{ autor.autor_nombre }}</p>
-                <p class="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{{ autor.autor_biografia || 'Sin biografía' }}</p>
+                <p class="max-w-[240px] truncate font-semibold text-mono" :title="autor.autor_nombre">{{ autor.autor_nombre }}</p>
+                <p class="mt-0.5 max-w-[240px] truncate text-xs text-muted-foreground" :title="autor.autor_biografia || 'Sin biografía'">{{ autor.autor_biografia || 'Sin biografía' }}</p>
               </td>
-              <td class="px-5 py-4 font-mono text-xs text-muted-foreground">/perfil/{{ autor.autor_slug }}</td>
-              <td class="px-5 py-4 text-secondary-foreground">
+              <td class="px-5 py-4 font-mono text-xs text-muted-foreground">
+                <span class="block max-w-[240px] truncate" :title="`/perfil/${autor.autor_slug}`">/perfil/{{ autor.autor_slug }}</span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-secondary-foreground">
                 <span class="font-mono text-xs">#{{ autor.usuario_id }}</span>
                 <span v-if="autor.usuario" class="ms-1">{{ autor.usuario.usuario_nombre }}</span>
               </td>
-              <td class="px-5 py-4">
+              <td class="whitespace-nowrap px-5 py-4">
                 <span class="kt-badge kt-badge-outline kt-badge-sm" :class="autor.autor_activo ? 'kt-badge-success' : 'kt-badge-destructive'">
                   {{ autor.autor_activo ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
-              <td class="px-5 py-4">
+              <td class="whitespace-nowrap px-5 py-4">
                 <div class="flex justify-end gap-2">
-                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline" @click="abrirEditar(autor)">
+                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline whitespace-nowrap" @click="abrirEditar(autor)">
                     <i class="ki-filled ki-notepad text-sm" />
                     Editar
                   </button>
-                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline" @click="eliminar(autor)">
+                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline whitespace-nowrap" @click="eliminar(autor)">
                     <i class="ki-filled ki-trash text-sm" />
                     Eliminar
                   </button>
@@ -209,7 +211,14 @@ export default {
       </div>
     </div>
 
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-10" @click.self="showModal = false">
+    <div
+      v-if="showModal"
+      class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-10"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="form.autor_id ? 'Editar autor' : 'Nuevo autor'"
+      @click.self="showModal = false"
+    >
       <div class="kt-card w-full max-w-xl">
         <div class="kt-card-header flex items-center justify-between">
           <h2 class="kt-card-title">{{ form.autor_id ? 'Editar autor' : 'Nuevo autor' }}</h2>

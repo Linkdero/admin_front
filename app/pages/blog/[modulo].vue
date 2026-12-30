@@ -11,9 +11,9 @@ export default {
 </script>
 
 <template>
-  <div class="kt-container-fixed">
-    <div class="kt-card mx-auto max-w-2xl">
-      <div class="kt-card-content flex flex-col items-center p-10 text-center">
+  <div class="kt-container-fluid">
+    <div class="kt-card mx-auto min-w-0 max-w-2xl">
+      <div class="kt-card-content flex flex-col items-center p-6 text-center sm:p-10">
         <span class="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <i class="ki-filled ki-technology-4 text-2xl" />
         </span>

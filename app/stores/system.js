@@ -7,6 +7,7 @@ export const useSystemStore = defineStore('system', {
     error: null,
     isLoading: false,
     isRequesting: false,
+    pendingRefresh: false,
     lastUpdatedAt: null,
     latencyMs: null,
     recordsRevision: null,
@@ -23,6 +24,7 @@ export const useSystemStore = defineStore('system', {
   actions: {
     async fetchStatus({ silent = false } = {}) {
       if (this.isRequesting) {
+        this.pendingRefresh = true
         return
       }
 
@@ -71,6 +73,11 @@ export const useSystemStore = defineStore('system', {
       } finally {
         this.isRequesting = false
         this.isLoading = false
+
+        if (this.pendingRefresh) {
+          this.pendingRefresh = false
+          this.fetchStatus({ silent: true })
+        }
       }
     },
 

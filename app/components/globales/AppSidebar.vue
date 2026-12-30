@@ -116,7 +116,7 @@ export default {
 
   <aside
     id="sidebar"
-    class="kt-sidebar fixed bottom-0 start-0 top-0 z-50 flex shrink-0 flex-col items-stretch border-e border-e-border bg-background transition-transform duration-300 lg:z-40 lg:translate-x-0"
+    class="kt-sidebar fixed bottom-0 start-0 top-0 z-50 flex max-w-[85vw] shrink-0 flex-col items-stretch border-e border-e-border bg-background transition-transform duration-300 lg:z-40 lg:max-w-none lg:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Navegación principal"
   >
@@ -139,7 +139,7 @@ export default {
 
       <button
         type="button"
-        class="kt-btn kt-btn-outline kt-btn-icon absolute start-full top-2/4 z-40 hidden size-[30px] -translate-x-2/4 -translate-y-2/4 lg:inline-flex"
+        class="kt-btn kt-btn-outline kt-btn-icon absolute end-1.5 top-2/4 z-40 hidden size-[30px] -translate-y-2/4 lg:inline-flex"
         aria-label="Colapsar menú lateral"
         @click="$emit('toggle-collapse')"
       >
@@ -173,7 +173,7 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-home text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-medium" :class="isRouteActive('/') ? 'text-primary' : 'text-foreground'">Resumen</span>
+              <span class="kt-menu-title truncate text-2sm font-medium" :class="isRouteActive('/') ? 'text-primary' : 'text-foreground'">Resumen</span>
             </NuxtLink>
           </div>
 
@@ -186,7 +186,7 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-pulse text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">Estado del sistema</span>
+              <span class="kt-menu-title truncate text-2sm font-normal">Estado del sistema</span>
             </NuxtLink>
           </div>
 
@@ -199,7 +199,7 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-time text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">Actividad</span>
+              <span class="kt-menu-title truncate text-2sm font-normal">Actividad</span>
             </NuxtLink>
           </div>
 
@@ -212,7 +212,7 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-folder text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">
+              <span class="kt-menu-title truncate text-2sm font-normal">
                 {{ moduloStore.isLoading ? 'Cargando módulos…' : 'Sin módulos' }}
               </span>
             </div>
@@ -229,7 +229,7 @@ export default {
                 <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                   <i :class="modulo.modulo_icon" class="text-lg" />
                 </span>
-                <span class="kt-menu-title flex-1 text-sm font-medium">{{ modulo.modulo_nombre }}</span>
+                <span class="kt-menu-title min-w-0 flex-1 truncate text-start text-sm font-medium">{{ modulo.modulo_nombre }}</span>
                 <span class="kt-menu-arrow ms-1 flex w-[20px] shrink-0 justify-end text-muted-foreground">
                   <i class="ki-filled text-[11px]" :class="isModuloOpen(modulo.modulo_id) ? 'ki-minus' : 'ki-plus'" />
                 </span>
@@ -249,7 +249,7 @@ export default {
                     <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                       <i :class="subModulo.sub_modulo_icon" class="text-base" />
                     </span>
-                    <span class="kt-menu-title text-2sm" :class="isRouteActive(subModulo.sub_modulo_ruta) ? 'font-semibold text-primary' : 'font-normal'">{{ subModulo.sub_modulo_nombre }}</span>
+                    <span class="kt-menu-title truncate text-2sm" :class="isRouteActive(subModulo.sub_modulo_ruta) ? 'font-semibold text-primary' : 'font-normal'">{{ subModulo.sub_modulo_nombre }}</span>
                   </NuxtLink>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i :class="modulo.modulo_icon" class="text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">{{ modulo.modulo_nombre }}</span>
+              <span class="kt-menu-title truncate text-2sm font-normal">{{ modulo.modulo_nombre }}</span>
             </a>
           </div>
 
@@ -283,14 +283,14 @@ export default {
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-code text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">Estado de la API</span>
+              <span class="kt-menu-title truncate text-2sm font-normal">Estado de la API</span>
             </a>
           </div>
         </nav>
       </div>
     </div>
 
-    <div class="mx-3 mb-3 rounded-xl border border-border bg-muted/40 p-4">
+    <div class="mx-3 mb-3 min-w-0 rounded-xl border border-border bg-muted/40 p-4">
       <div class="flex items-center gap-2.5">
         <span class="relative flex size-2">
           <span

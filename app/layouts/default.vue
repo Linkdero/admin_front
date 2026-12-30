@@ -50,7 +50,7 @@ export default {
 
     '$route.path'() {
       if (!this.isAuthRoute) {
-        this.refreshData({ silent: true })
+        this.$nextTick(() => this.refreshData({ silent: true }))
       }
     },
   },
@@ -109,11 +109,11 @@ export default {
 </script>
 
 <template>
-  <div v-if="isAuthRoute" class="min-h-screen">
+  <div v-if="isAuthRoute" class="min-h-screen w-full">
     <slot />
   </div>
 
-  <div v-else class="flex min-h-screen grow">
+  <div v-else class="flex w-full min-w-0 grow">
     <AppSidebar
       :is-open="isSidebarOpen"
       :is-collapsed="isSidebarCollapsed"
@@ -121,19 +121,19 @@ export default {
       @toggle-collapse="isSidebarCollapsed = !isSidebarCollapsed"
     />
 
-    <div class="kt-wrapper flex min-h-screen grow flex-col">
+    <div class="kt-wrapper flex w-full min-w-0 grow flex-col">
       <AppTopbar
         :is-dark="isDark"
         @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
         @toggle-theme="toggleTheme"
       />
 
-      <main id="content" class="grow pt-5" role="content">
+      <main id="content" class="min-w-0 grow pt-5" role="content">
         <slot />
       </main>
 
       <footer class="border-t border-border">
-        <div class="kt-container-fixed">
+        <div class="kt-container-fluid">
           <div class="flex flex-col items-center justify-between gap-2 py-5 text-sm text-secondary-foreground md:flex-row">
             <span>© 2026 admin_front · Panel administrativo</span>
             <span class="font-mono text-xs">Laravel 13 · Nuxt 4 · Metronic 9.6</span>

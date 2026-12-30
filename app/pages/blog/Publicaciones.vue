@@ -204,7 +204,7 @@ export default {
 </script>
 
 <template>
-  <div class="kt-container-fixed">
+  <div class="kt-container-fluid">
     <div class="flex flex-wrap items-center justify-between gap-4 pb-7.5">
       <div>
         <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Blog</p>
@@ -223,7 +223,7 @@ export default {
       <span>{{ pageError }}</span>
     </div>
 
-    <div class="kt-card mb-5">
+    <div class="kt-card mb-5 min-w-0">
       <div class="kt-card-content flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
         <input v-model="filtros.buscar" class="kt-input sm:max-w-xs" placeholder="Buscar por título o extracto" @keyup.enter="getPublicaciones">
         <select v-model="filtros.post_estado" class="kt-input sm:max-w-[200px]">
@@ -241,9 +241,9 @@ export default {
       </div>
     </div>
 
-    <div class="kt-card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="kt-table w-full text-left text-sm">
+    <div class="kt-card min-w-0 overflow-hidden">
+      <div class="app-scrollbar min-w-0 overflow-x-auto">
+        <table class="kt-table min-w-[860px] w-full text-left text-sm">
           <thead class="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
               <th class="px-5 py-3 font-medium">Publicación</th>
@@ -257,24 +257,28 @@ export default {
           <tbody>
             <tr v-for="post in publicaciones" :key="post.post_id" class="border-b border-border last:border-b-0">
               <td class="px-5 py-4">
-                <p class="font-semibold text-mono">{{ post.post_titulo }}</p>
-                <p class="mt-0.5 font-mono text-[11px] text-muted-foreground">/post/{{ post.post_slug }}</p>
+                <p class="max-w-[320px] truncate font-semibold text-mono" :title="post.post_titulo">{{ post.post_titulo }}</p>
+                <p class="mt-0.5 max-w-[320px] truncate font-mono text-[11px] text-muted-foreground" :title="`/post/${post.post_slug}`">/post/{{ post.post_slug }}</p>
               </td>
-              <td class="px-5 py-4 text-secondary-foreground">{{ post.categoria?.categoria_nombre || '—' }}</td>
-              <td class="px-5 py-4 text-secondary-foreground">{{ post.autor?.autor_nombre || '—' }}</td>
-              <td class="px-5 py-4">
+              <td class="px-5 py-4 text-secondary-foreground">
+                <span class="block max-w-[180px] truncate" :title="post.categoria?.categoria_nombre || '—'">{{ post.categoria?.categoria_nombre || '—' }}</span>
+              </td>
+              <td class="px-5 py-4 text-secondary-foreground">
+                <span class="block max-w-[180px] truncate" :title="post.autor?.autor_nombre || '—'">{{ post.autor?.autor_nombre || '—' }}</span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
                 <span class="kt-badge kt-badge-outline kt-badge-sm capitalize" :class="estadoBadgeClass(post.post_estado)">
                   {{ post.post_estado }}
                 </span>
               </td>
-              <td class="px-5 py-4 font-mono text-xs text-muted-foreground">{{ formatDate(post.post_publicado_at || post.post_created_at) }}</td>
-              <td class="px-5 py-4">
+              <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-muted-foreground">{{ formatDate(post.post_publicado_at || post.post_created_at) }}</td>
+              <td class="whitespace-nowrap px-5 py-4">
                 <div class="flex justify-end gap-2">
-                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline" @click="abrirEditar(post)">
+                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline whitespace-nowrap" @click="abrirEditar(post)">
                     <i class="ki-filled ki-notepad text-sm" />
                     Editar
                   </button>
-                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline" @click="eliminar(post)">
+                  <button type="button" class="kt-btn kt-btn-sm kt-btn-outline whitespace-nowrap" @click="eliminar(post)">
                     <i class="ki-filled ki-trash text-sm" />
                     Eliminar
                   </button>
@@ -289,7 +293,14 @@ export default {
       </div>
     </div>
 
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-10" @click.self="showModal = false">
+    <div
+      v-if="showModal"
+      class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-10"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="form.post_id ? 'Editar publicación' : 'Nueva publicación'"
+      @click.self="showModal = false"
+    >
       <div class="kt-card w-full max-w-3xl">
         <div class="kt-card-header flex items-center justify-between">
           <h2 class="kt-card-title">{{ form.post_id ? 'Editar publicación' : 'Nueva publicación' }}</h2>

@@ -132,7 +132,7 @@ export default {
 
 <template>
   <div id="inicio">
-    <div class="kt-container-fixed">
+    <div class="kt-container-fluid">
       <div class="flex flex-wrap items-center justify-between gap-5 pb-7.5 lg:items-end">
         <div class="flex flex-col justify-center gap-2">
           <h1 class="text-2xl font-semibold leading-none text-mono">Resumen</h1>
@@ -166,7 +166,7 @@ export default {
       </div>
     </div>
 
-    <div class="kt-container-fixed mt-5">
+    <div class="kt-container-fluid mt-5">
       <div
         v-if="system.error"
         class="mb-5 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
@@ -192,11 +192,11 @@ export default {
         </button>
       </div>
 
-      <div class="grid gap-5 lg:gap-7.5">
+      <div class="grid min-w-0 gap-5 lg:gap-7.5">
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <div class="kt-card">
+          <div class="kt-card min-w-0">
             <div class="kt-card-content flex items-start justify-between gap-4 p-5 lg:p-6">
-              <div class="flex flex-col gap-1.5">
+              <div class="flex min-w-0 flex-col gap-1.5">
                 <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Estado del backend</span>
                 <span class="text-2xl font-semibold text-mono">{{ statusLabel }}</span>
                 <span class="text-xs text-secondary-foreground">{{ laravelVersionLabel }}</span>
@@ -207,9 +207,9 @@ export default {
             </div>
           </div>
 
-          <div class="kt-card">
+          <div class="kt-card min-w-0">
             <div class="kt-card-content flex items-start justify-between gap-4 p-5 lg:p-6">
-              <div class="flex flex-col gap-1.5">
+              <div class="flex min-w-0 flex-col gap-1.5">
                 <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Latencia</span>
                 <span class="font-mono text-2xl font-semibold text-mono">{{ formatDuration(system.latencyMs) }}</span>
                 <span class="text-xs text-secondary-foreground">Respuesta vía proxy Nitro</span>
@@ -220,9 +220,9 @@ export default {
             </div>
           </div>
 
-          <div class="kt-card">
+          <div class="kt-card min-w-0">
             <div class="kt-card-content flex items-start justify-between gap-4 p-5 lg:p-6">
-              <div class="flex flex-col gap-1.5">
+              <div class="flex min-w-0 flex-col gap-1.5">
                 <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Revisión de datos</span>
                 <span class="font-mono text-2xl font-semibold text-mono">{{ system.shortRevision }}</span>
                 <span class="text-xs text-secondary-foreground">Cambia al modificar registros</span>
@@ -233,9 +233,9 @@ export default {
             </div>
           </div>
 
-          <div class="kt-card">
+          <div class="kt-card min-w-0">
             <div class="kt-card-content flex items-start justify-between gap-4 p-5 lg:p-6">
-              <div class="flex flex-col gap-1.5">
+              <div class="flex min-w-0 flex-col gap-1.5">
                 <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Base de datos</span>
                 <span class="text-2xl font-semibold text-mono">{{ databaseLabel }}</span>
                 <span class="text-xs text-secondary-foreground">MySQL · base erp_admin</span>
@@ -247,8 +247,8 @@ export default {
           </div>
         </div>
 
-        <div class="grid grid-cols-1 items-start gap-5 lg:gap-7.5 xl:grid-cols-3">
-          <div class="grid gap-5 lg:gap-7.5 xl:col-span-2">
+        <div class="grid min-w-0 grid-cols-1 items-start gap-5 lg:gap-7.5 xl:grid-cols-3">
+          <div class="grid min-w-0 gap-5 lg:gap-7.5 xl:col-span-2">
             <section id="estado" class="kt-card scroll-mt-24 overflow-hidden">
               <div class="relative overflow-hidden bg-slate-950 p-6 text-white lg:p-8">
                 <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-blue-500/30 blur-3xl" />
@@ -257,8 +257,8 @@ export default {
                 <div class="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                   <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">Estado del sistema</p>
-                    <h2 class="mt-2 text-2xl font-semibold lg:text-3xl">{{ statusTitle }}</h2>
-                    <p class="mt-2 max-w-xl text-sm leading-6 text-slate-300">{{ statusDescription }}</p>
+                    <h2 class="mt-2 break-words text-2xl font-semibold lg:text-3xl">{{ statusTitle }}</h2>
+                    <p class="mt-2 max-w-xl break-words text-sm leading-6 text-slate-300">{{ statusDescription }}</p>
                   </div>
 
                   <span
@@ -289,7 +289,7 @@ export default {
               </div>
             </section>
 
-            <section class="kt-card">
+            <section class="kt-card min-w-0">
               <div class="kt-card-header">
                 <h3 class="kt-card-title">Base técnica preparada</h3>
                 <span class="kt-badge kt-badge-outline kt-badge-success kt-badge-sm">Todo listo</span>
@@ -349,8 +349,8 @@ export default {
             </section>
           </div>
 
-          <aside class="grid gap-5 lg:gap-7.5">
-            <section id="arquitectura" class="kt-card scroll-mt-24">
+          <aside class="grid min-w-0 gap-5 lg:gap-7.5">
+            <section id="arquitectura" class="kt-card min-w-0 scroll-mt-24">
               <div class="kt-card-header">
                 <h3 class="kt-card-title">Arquitectura</h3>
                 <span class="kt-badge kt-badge-outline kt-badge-sm">Proxy BFF</span>
@@ -367,7 +367,7 @@ export default {
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <i class="ki-filled ki-technology-4 text-lg" />
                     </span>
-                    <div class="pt-0.5">
+                    <div class="min-w-0 break-words pt-0.5">
                       <p class="text-sm font-semibold text-mono">Navegador · Vue SPA</p>
                       <p class="mt-0.5 text-xs leading-5 text-secondary-foreground">
                         Llama a <code class="rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-mono">/backend/*</code>
@@ -381,7 +381,7 @@ export default {
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
                       <i class="ki-filled ki-shield-tick text-lg" />
                     </span>
-                    <div class="pt-0.5">
+                    <div class="min-w-0 break-words pt-0.5">
                       <p class="text-sm font-semibold text-mono">Nitro · Proxy BFF</p>
                       <p class="mt-0.5 text-xs leading-5 text-secondary-foreground">Reenvía la petición del lado del servidor.</p>
                     </div>
@@ -393,11 +393,11 @@ export default {
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
                       <i class="ki-filled ki-code text-lg" />
                     </span>
-                    <div class="pt-0.5">
+                    <div class="min-w-0 break-words pt-0.5">
                       <p class="text-sm font-semibold text-mono">Laravel · API</p>
                       <p class="mt-0.5 text-xs leading-5 text-secondary-foreground">
                         URL privada definida en
-                        <code class="rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-mono">NUXT_BACKEND_URL</code>
+                        <code class="break-all rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-mono">NUXT_BACKEND_URL</code>
                       </p>
                     </div>
                   </div>
@@ -410,7 +410,7 @@ export default {
               </div>
             </section>
 
-            <section class="kt-card bg-muted/30">
+            <section class="kt-card min-w-0 bg-muted/30">
               <div class="kt-card-content p-6 lg:p-7.5">
                 <span class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <i class="ki-filled ki-arrows-circle text-lg" />
