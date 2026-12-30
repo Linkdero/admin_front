@@ -156,13 +156,13 @@ export default {
           <i class="ki-filled ki-search-list text-base" />
           Buscar
         </button>
-        <span class="text-xs text-muted-foreground sm:ms-auto">{{ total }} autores</span>
+        <span class="text-xs text-muted-foreground sm:ms-auto">{{ total }} {{ total === 1 ? 'autor' : 'autores' }}</span>
       </div>
     </div>
 
     <div class="kt-card overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+        <table class="kt-table w-full text-left text-sm">
           <thead class="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
               <th class="px-5 py-3 font-medium">Autor</th>

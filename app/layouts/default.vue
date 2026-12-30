@@ -2,6 +2,8 @@
 import AppSidebar from '~/components/globales/AppSidebar.vue'
 import AppTopbar from '~/components/globales/AppTopbar.vue'
 import { useAuthStore } from '~/stores/auth'
+import { useSystemStore } from '~/stores/system'
+import livePolling from '~/mixins/livePolling'
 
 export default {
   name: 'DefaultLayout',
@@ -11,8 +13,11 @@ export default {
     AppTopbar,
   },
 
+  mixins: [livePolling],
+
   data() {
     return {
+      livePollingInterval: 5000,
       isSidebarOpen: false,
       isSidebarCollapsed: false,
       isDark: false,
@@ -22,6 +27,10 @@ export default {
   computed: {
     auth() {
       return useAuthStore()
+    },
+
+    system() {
+      return useSystemStore()
     },
 
     isAuthRoute() {
@@ -37,6 +46,12 @@ export default {
     isSidebarCollapsed(isCollapsed) {
       document.body.classList.toggle('kt-sidebar-collapse', isCollapsed)
       window.localStorage.setItem('kt-sidebar-collapse', isCollapsed ? '1' : '0')
+    },
+
+    '$route.path'() {
+      if (!this.isAuthRoute) {
+        this.refreshData({ silent: true })
+      }
     },
   },
 
@@ -68,6 +83,14 @@ export default {
   },
 
   methods: {
+    refreshData(options = {}) {
+      if (this.isAuthRoute) {
+        return
+      }
+
+      return this.system.fetchStatus(options)
+    },
+
     toggleTheme() {
       this.isDark = !this.isDark
       this.applyTheme()
@@ -90,7 +113,7 @@ export default {
     <slot />
   </div>
 
-  <div v-else class="flex grow">
+  <div v-else class="flex min-h-screen grow">
     <AppSidebar
       :is-open="isSidebarOpen"
       :is-collapsed="isSidebarCollapsed"
@@ -98,7 +121,7 @@ export default {
       @toggle-collapse="isSidebarCollapsed = !isSidebarCollapsed"
     />
 
-    <div class="kt-wrapper flex grow flex-col">
+    <div class="kt-wrapper flex min-h-screen grow flex-col">
       <AppTopbar
         :is-dark="isDark"
         @toggle-sidebar="isSidebarOpen = !isSidebarOpen"

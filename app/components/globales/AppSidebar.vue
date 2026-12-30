@@ -42,11 +42,25 @@ export default {
     },
   },
 
+  watch: {
+    '$route.path'() {
+      this.abrirModuloActivo()
+    },
+  },
+
   methods: {
     async refreshData(options = {}) {
       await this.moduloStore.fetchModulos(options)
 
-      if (this.openModules.length || !this.modulos.length) {
+      if (!this.modulos.length) {
+        return
+      }
+
+      if (this.abrirModuloActivo()) {
+        return
+      }
+
+      if (this.openModules.length) {
         return
       }
 
@@ -55,6 +69,28 @@ export default {
       if (firstWithSubmodules) {
         this.openModules = [firstWithSubmodules.modulo_id]
       }
+    },
+
+    abrirModuloActivo() {
+      for (const modulo of this.modulos) {
+        const tieneRutaActiva = (modulo.sub_modulos || []).some(
+          (submodulo) => submodulo.sub_modulo_ruta === this.$route.path,
+        )
+
+        if (tieneRutaActiva) {
+          if (!this.openModules.includes(modulo.modulo_id)) {
+            this.openModules = [...this.openModules, modulo.modulo_id]
+          }
+
+          return true
+        }
+      }
+
+      return false
+    },
+
+    isRouteActive(ruta) {
+      return Boolean(ruta) && this.$route.path === ruta
     },
 
     toggleModulo(moduloId) {
@@ -120,29 +156,30 @@ export default {
       </button>
     </div>
 
-    <div id="sidebar_content" class="kt-sidebar-content flex shrink-0 grow py-5 pe-2">
-      <div class="app-scrollbar flex shrink-0 grow overflow-y-auto pe-1 ps-2 lg:ps-5 lg:pe-3">
+    <div id="sidebar_content" class="kt-sidebar-content flex min-h-0 flex-1 py-5 pe-2">
+      <div class="app-scrollbar flex min-h-0 grow overflow-y-auto pe-1 ps-2 lg:ps-5 lg:pe-3">
         <nav id="sidebar_menu" class="kt-menu flex grow flex-col gap-1" aria-label="Menú principal">
           <div class="kt-menu-item pb-px pt-2.25">
             <span class="kt-menu-heading px-[10px] text-xs font-medium uppercase text-muted-foreground">Panel</span>
           </div>
 
-          <div class="kt-menu-item active">
-            <a
-              href="/"
-              class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] hover:bg-accent/60"
+          <div class="kt-menu-item" :class="{ active: isRouteActive('/') }">
+            <NuxtLink
+              to="/"
+              class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px]"
+              :class="isRouteActive('/') ? 'bg-accent/60 text-primary' : 'text-foreground hover:bg-accent/60 hover:text-primary'"
               @click="$emit('close')"
             >
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                 <i class="ki-filled ki-home text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-medium text-foreground">Resumen</span>
-            </a>
+              <span class="kt-menu-title text-2sm font-medium" :class="isRouteActive('/') ? 'text-primary' : 'text-foreground'">Resumen</span>
+            </NuxtLink>
           </div>
 
           <div class="kt-menu-item">
-            <a
-              href="#estado"
+            <NuxtLink
+              to="/#estado"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
               @click="$emit('close')"
             >
@@ -150,12 +187,12 @@ export default {
                 <i class="ki-filled ki-pulse text-lg" />
               </span>
               <span class="kt-menu-title text-2sm font-normal">Estado del sistema</span>
-            </a>
+            </NuxtLink>
           </div>
 
           <div class="kt-menu-item">
-            <a
-              href="#actividad"
+            <NuxtLink
+              to="/#actividad"
               class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
               @click="$emit('close')"
             >
@@ -163,7 +200,7 @@ export default {
                 <i class="ki-filled ki-time text-lg" />
               </span>
               <span class="kt-menu-title text-2sm font-normal">Actividad</span>
-            </a>
+            </NuxtLink>
           </div>
 
           <div class="kt-menu-item pb-px pt-2.25">
@@ -205,13 +242,14 @@ export default {
                 <div v-for="subModulo in modulo.sub_modulos" :key="subModulo.sub_modulo_id" class="kt-menu-item">
                   <NuxtLink
                     :to="subModulo.sub_modulo_ruta || '/'"
-                    class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
+                    class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px]"
+                    :class="isRouteActive(subModulo.sub_modulo_ruta) ? 'bg-accent/60 font-semibold text-primary' : 'text-foreground hover:bg-accent/60 hover:text-primary'"
                     @click="$emit('close')"
                   >
                     <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                       <i :class="subModulo.sub_modulo_icon" class="text-base" />
                     </span>
-                    <span class="kt-menu-title text-2sm font-normal">{{ subModulo.sub_modulo_nombre }}</span>
+                    <span class="kt-menu-title text-2sm" :class="isRouteActive(subModulo.sub_modulo_ruta) ? 'font-semibold text-primary' : 'font-normal'">{{ subModulo.sub_modulo_nombre }}</span>
                   </NuxtLink>
                 </div>
               </div>

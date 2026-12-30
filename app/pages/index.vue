@@ -1,16 +1,12 @@
 <script>
 import { useSystemStore } from '~/stores/system'
-import livePolling from '~/mixins/livePolling'
 import { formatClock, formatDuration } from '~/utils/format'
 
 export default {
   name: 'DashboardPage',
 
-  mixins: [livePolling],
-
   data() {
     return {
-      livePollingInterval: 5000,
       stack: [
         { name: 'Nuxt 4 · SPA', detail: 'ssr: false, rutas y auto-imports', icon: 'ki-element-11' },
         { name: 'Vue 3 · Options API', detail: 'JavaScript puro, sin TypeScript', icon: 'ki-code' },
@@ -99,10 +95,6 @@ export default {
   },
 
   methods: {
-    refreshData(options = {}) {
-      return this.system.fetchStatus(options)
-    },
-
     syncNow() {
       return this.system.fetchStatus({ silent: false })
     },

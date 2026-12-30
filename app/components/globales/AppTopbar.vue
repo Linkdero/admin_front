@@ -1,6 +1,7 @@
 <script>
 import { useSystemStore } from '~/stores/system'
 import { useAuthStore } from '~/stores/auth'
+import { useModuloStore } from '~/stores/modulo'
 import { formatClock } from '~/utils/format'
 
 export default {
@@ -22,6 +23,25 @@ export default {
 
     auth() {
       return useAuthStore()
+    },
+
+    moduloStore() {
+      return useModuloStore()
+    },
+
+    currentTitle() {
+      if (this.$route.path === '/') {
+        return 'Resumen'
+      }
+
+      const submodulos = this.moduloStore.modulos.flatMap((modulo) => modulo.sub_modulos || [])
+      const actual = submodulos.find((submodulo) => submodulo.sub_modulo_ruta === this.$route.path)
+
+      if (actual) {
+        return actual.sub_modulo_nombre
+      }
+
+      return 'Panel'
     },
 
     statusLabel() {
@@ -70,7 +90,7 @@ export default {
         <nav class="hidden items-center gap-2 sm:flex" aria-label="Migas de pan">
           <span class="text-sm font-medium text-muted-foreground">Administración</span>
           <i class="ki-filled ki-right text-xs text-muted-foreground" />
-          <span class="text-sm font-medium text-mono">Resumen</span>
+          <span class="text-sm font-medium text-mono">{{ currentTitle }}</span>
         </nav>
       </div>
 
@@ -92,25 +112,47 @@ export default {
 
         <div class="mx-1 hidden h-6 w-px bg-border sm:block" />
 
-        <div class="flex items-center gap-2.5">
-          <div class="flex size-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-            {{ auth.inicialesUsuario }}
-          </div>
-          <div class="hidden leading-tight md:block">
-            <p class="text-xs font-semibold text-mono">{{ auth.nombreUsuario }}</p>
-            <p class="text-[11px] capitalize text-muted-foreground">{{ auth.rolNombre || 'Sin rol' }}</p>
+        <div
+          data-kt-dropdown="true"
+          data-kt-dropdown-offset="10px, 10px"
+          data-kt-dropdown-placement="bottom-end"
+        >
+          <button
+            type="button"
+            class="kt-btn kt-btn-ghost h-auto gap-2.5 rounded-full px-2"
+            data-kt-dropdown-toggle="true"
+          >
+            <span class="flex size-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              {{ auth.inicialesUsuario }}
+            </span>
+            <span class="hidden text-left leading-tight md:block">
+              <span class="block text-xs font-semibold text-mono">{{ auth.nombreUsuario }}</span>
+              <span class="block text-[11px] capitalize text-muted-foreground">{{ auth.rolNombre || 'Sin rol' }}</span>
+            </span>
+            <i class="ki-filled ki-arrow-down hidden text-xs text-muted-foreground md:inline-flex" />
+          </button>
+
+          <div class="kt-dropdown-menu w-64 p-2" data-kt-dropdown-menu="true">
+            <div class="flex flex-col gap-0.5 rounded-lg bg-muted/50 px-3 py-2.5">
+              <span class="text-sm font-semibold text-mono">{{ auth.nombreUsuario }}</span>
+              <span class="text-xs text-muted-foreground">{{ auth.usuario?.usuario_email }}</span>
+              <span class="mt-1 w-fit rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                {{ auth.rolNombre || 'Sin rol' }}
+              </span>
+            </div>
+
+            <div class="my-2 border-t border-border" />
+
+            <button
+              type="button"
+              class="kt-btn kt-btn-ghost w-full justify-start"
+              @click="setLogout"
+            >
+              <i class="ki-filled ki-black-left-line rotate-180 text-base" />
+              Cerrar sesión
+            </button>
           </div>
         </div>
-
-        <button
-          type="button"
-          class="kt-btn kt-btn-outline kt-btn-sm"
-          aria-label="Cerrar sesión"
-          @click="setLogout"
-        >
-          <i class="ki-filled ki-black-left-line rotate-180 text-sm" />
-          <span class="hidden sm:inline">Salir</span>
-        </button>
       </div>
     </div>
   </header>
