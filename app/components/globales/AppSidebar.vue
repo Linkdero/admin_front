@@ -1,8 +1,12 @@
 <script>
 import { useSystemStore } from '~/stores/system'
+import { useModuloStore } from '~/stores/modulo'
+import livePolling from '~/mixins/livePolling'
 
 export default {
   name: 'AppSidebar',
+
+  mixins: [livePolling],
 
   props: {
     isOpen: {
@@ -19,16 +23,48 @@ export default {
 
   data() {
     return {
-      modules: [
-        { label: 'Usuarios', icon: 'ki-users' },
-        { label: 'Configuración', icon: 'ki-setting-2' },
-      ],
+      livePollingInterval: 10000,
+      openModules: [],
     }
   },
 
   computed: {
     system() {
       return useSystemStore()
+    },
+
+    moduloStore() {
+      return useModuloStore()
+    },
+
+    modulos() {
+      return this.moduloStore.modulos
+    },
+  },
+
+  methods: {
+    async refreshData(options = {}) {
+      await this.moduloStore.fetchModulos(options)
+
+      if (this.openModules.length || !this.modulos.length) {
+        return
+      }
+
+      const firstWithSubmodules = this.modulos.find((modulo) => modulo.sub_modulos?.length)
+
+      if (firstWithSubmodules) {
+        this.openModules = [firstWithSubmodules.modulo_id]
+      }
+    },
+
+    toggleModulo(moduloId) {
+      this.openModules = this.openModules.includes(moduloId)
+        ? this.openModules.filter((id) => id !== moduloId)
+        : [...this.openModules, moduloId]
+    },
+
+    isModuloOpen(moduloId) {
+      return this.openModules.includes(moduloId)
     },
   },
 }
@@ -134,16 +170,64 @@ export default {
             <span class="kt-menu-heading px-[10px] text-xs font-medium uppercase text-muted-foreground">Módulos</span>
           </div>
 
-          <div v-for="module in modules" :key="module.label" class="kt-menu-item">
-            <div class="kt-menu-link cursor-not-allowed grow items-center gap-[14px] border border-transparent px-[10px] py-[8px] opacity-60" aria-disabled="true">
+          <div v-if="!modulos.length" class="kt-menu-item">
+            <div class="kt-menu-link cursor-default items-center gap-[14px] border border-transparent px-[10px] py-[8px] opacity-60">
               <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
-                <i class="ki-filled text-lg" :class="module.icon" />
+                <i class="ki-filled ki-folder text-lg" />
               </span>
-              <span class="kt-menu-title text-2sm font-normal">{{ module.label }}</span>
-              <span class="kt-menu-badge">
-                <span class="kt-badge kt-badge-sm">Pronto</span>
+              <span class="kt-menu-title text-2sm font-normal">
+                {{ moduloStore.isLoading ? 'Cargando módulos…' : 'Sin módulos' }}
               </span>
             </div>
+          </div>
+
+          <div v-for="modulo in modulos" :key="modulo.modulo_id" class="kt-menu-item">
+            <template v-if="modulo.sub_modulos && modulo.sub_modulos.length">
+              <button
+                type="button"
+                class="kt-menu-link flex w-full grow cursor-pointer items-center gap-[10px] border border-transparent px-[10px] py-[6px] text-start text-foreground hover:text-primary"
+                :aria-expanded="isModuloOpen(modulo.modulo_id)"
+                @click="toggleModulo(modulo.modulo_id)"
+              >
+                <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
+                  <i :class="modulo.modulo_icon" class="text-lg" />
+                </span>
+                <span class="kt-menu-title flex-1 text-sm font-medium">{{ modulo.modulo_nombre }}</span>
+                <span class="kt-menu-arrow ms-1 flex w-[20px] shrink-0 justify-end text-muted-foreground">
+                  <i class="ki-filled text-[11px]" :class="isModuloOpen(modulo.modulo_id) ? 'ki-minus' : 'ki-plus'" />
+                </span>
+              </button>
+
+              <div
+                class="kt-menu-accordion relative gap-1 ps-[10px] before:absolute before:bottom-0 before:start-[20px] before:top-0 before:border-s before:border-border"
+                :class="{ show: isModuloOpen(modulo.modulo_id) }"
+              >
+                <div v-for="subModulo in modulo.sub_modulos" :key="subModulo.sub_modulo_id" class="kt-menu-item">
+                  <a
+                    href="#"
+                    class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
+                    @click.prevent="$emit('close')"
+                  >
+                    <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
+                      <i :class="subModulo.sub_modulo_icon" class="text-base" />
+                    </span>
+                    <span class="kt-menu-title text-2sm font-normal">{{ subModulo.sub_modulo_nombre }}</span>
+                  </a>
+                </div>
+              </div>
+            </template>
+
+            <a
+              v-else
+              href="#"
+              class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
+              @click.prevent="$emit('close')"
+            >
+              <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
+                <i :class="modulo.modulo_icon" class="text-lg" />
+              </span>
+              <span class="kt-menu-title text-2sm font-normal">{{ modulo.modulo_nombre }}</span>
+            </a>
           </div>
 
           <div class="kt-menu-item pb-px pt-2.25">
