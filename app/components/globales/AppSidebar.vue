@@ -203,16 +203,16 @@ export default {
                 :class="{ show: isModuloOpen(modulo.modulo_id) }"
               >
                 <div v-for="subModulo in modulo.sub_modulos" :key="subModulo.sub_modulo_id" class="kt-menu-item">
-                  <a
-                    href="#"
+                  <NuxtLink
+                    :to="subModulo.sub_modulo_ruta || '/'"
                     class="kt-menu-link grow items-center gap-[14px] rounded-lg border border-transparent px-[10px] py-[8px] text-foreground hover:bg-accent/60 hover:text-primary"
-                    @click.prevent="$emit('close')"
+                    @click="$emit('close')"
                   >
                     <span class="kt-menu-icon w-[20px] items-start text-muted-foreground">
                       <i :class="subModulo.sub_modulo_icon" class="text-base" />
                     </span>
                     <span class="kt-menu-title text-2sm font-normal">{{ subModulo.sub_modulo_nombre }}</span>
-                  </a>
+                  </NuxtLink>
                 </div>
               </div>
             </template>
