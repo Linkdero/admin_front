@@ -246,7 +246,7 @@ export default {
               <div class="flex flex-col gap-1.5">
                 <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Base de datos</span>
                 <span class="text-2xl font-semibold text-mono">{{ databaseLabel }}</span>
-                <span class="text-xs text-secondary-foreground">SQLite · tablas con estándar</span>
+                <span class="text-xs text-secondary-foreground">MySQL · base erp_admin</span>
               </div>
               <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
                 <i class="ki-filled ki-check-circle text-xl" />
