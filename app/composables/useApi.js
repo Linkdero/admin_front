@@ -1,14 +1,18 @@
 const API_BASE = '/backend'
 
 export function useApi() {
-  const request = (path, options = {}) =>
-    $fetch(`${API_BASE}${path}`, {
+  const request = (path, options = {}) => {
+    const token = typeof window !== 'undefined' ? window.localStorage.getItem('admin_token') : null
+
+    return $fetch(`${API_BASE}${path}`, {
       ...options,
       headers: {
         Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       },
     })
+  }
 
   return {
     request,

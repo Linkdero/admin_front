@@ -1,6 +1,7 @@
 <script>
 import AppSidebar from '~/components/globales/AppSidebar.vue'
 import AppTopbar from '~/components/globales/AppTopbar.vue'
+import { useAuthStore } from '~/stores/auth'
 
 export default {
   name: 'DefaultLayout',
@@ -18,6 +19,16 @@ export default {
     }
   },
 
+  computed: {
+    auth() {
+      return useAuthStore()
+    },
+
+    isAuthRoute() {
+      return this.$route.path.startsWith('/auth/')
+    },
+  },
+
   watch: {
     isSidebarOpen(isOpen) {
       document.body.style.overflow = isOpen ? 'hidden' : ''
@@ -29,7 +40,7 @@ export default {
     },
   },
 
-  mounted() {
+  async mounted() {
     this.isSidebarCollapsed = window.localStorage.getItem('kt-sidebar-collapse') === '1'
 
     if (this.isSidebarCollapsed) {
@@ -39,6 +50,16 @@ export default {
     this.isDark = window.localStorage.getItem('kt-theme') === 'dark'
 
     this.applyTheme()
+
+    if (!this.isAuthRoute) {
+      this.auth.getSesionLocal()
+
+      try {
+        await this.auth.getSesion()
+      } catch (error) {
+        await this.$router.push('/auth/Login')
+      }
+    }
   },
 
   beforeUnmount() {
@@ -65,7 +86,11 @@ export default {
 </script>
 
 <template>
-  <div class="flex grow">
+  <div v-if="isAuthRoute" class="min-h-screen">
+    <slot />
+  </div>
+
+  <div v-else class="flex grow">
     <AppSidebar
       :is-open="isSidebarOpen"
       :is-collapsed="isSidebarCollapsed"

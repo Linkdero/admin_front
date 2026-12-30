@@ -1,5 +1,6 @@
 <script>
 import { useSystemStore } from '~/stores/system'
+import { useAuthStore } from '~/stores/auth'
 import { formatClock } from '~/utils/format'
 
 export default {
@@ -17,6 +18,10 @@ export default {
   computed: {
     system() {
       return useSystemStore()
+    },
+
+    auth() {
+      return useAuthStore()
     },
 
     statusLabel() {
@@ -37,6 +42,13 @@ export default {
 
     lastSyncLabel() {
       return this.system.lastUpdatedAt ? formatClock(this.system.lastUpdatedAt) : '—'
+    },
+  },
+
+  methods: {
+    async setLogout() {
+      await this.auth.setLogout()
+      await this.$router.push('/auth/Login')
     },
   },
 }
@@ -82,13 +94,23 @@ export default {
 
         <div class="flex items-center gap-2.5">
           <div class="flex size-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-            AD
+            {{ auth.inicialesUsuario }}
           </div>
           <div class="hidden leading-tight md:block">
-            <p class="text-xs font-semibold text-mono">Administrador</p>
-            <p class="text-[11px] text-muted-foreground">Sesión local</p>
+            <p class="text-xs font-semibold text-mono">{{ auth.nombreUsuario }}</p>
+            <p class="text-[11px] capitalize text-muted-foreground">{{ auth.rolNombre || 'Sin rol' }}</p>
           </div>
         </div>
+
+        <button
+          type="button"
+          class="kt-btn kt-btn-outline kt-btn-sm"
+          aria-label="Cerrar sesión"
+          @click="setLogout"
+        >
+          <i class="ki-filled ki-black-left-line rotate-180 text-sm" />
+          <span class="hidden sm:inline">Salir</span>
+        </button>
       </div>
     </div>
   </header>
