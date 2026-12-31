@@ -1,0 +1,138 @@
+language: es
+tone_instructions: "Responde en español, con retroalimentación directa y técnica. Prioriza bugs funcionales, accesibilidad, seguridad, regresiones visuales y mantenibilidad sobre preferencias de estilo. Señala solo problemas accionables."
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  auto_title_placeholder: "@coderabbitai title"
+  review_status: true
+  commit_status: true
+  fail_commit_status: false
+  collapse_walkthrough: false
+  changed_files_summary: true
+  sequence_diagrams: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  poem: false
+  abort_on_close: true
+  disable_cache: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "Draft"
+      - "DO NOT MERGE"
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Título claro y conciso, idealmente con prefijo convencional (feat, fix, refactor, test, docs, chore)."
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+
+  path_filters:
+    - "!node_modules/**"
+    - "!.nuxt/**"
+    - "!.output/**"
+    - "!dist/**"
+    - "!public/metronic/**"
+    - "!public/uploads/**"
+    - "!.env*"
+    - "!bun.lock"
+    - "!package-lock.json"
+    - "!pnpm-lock.yaml"
+    - "!coverage/**"
+
+  path_instructions:
+    - path: "app/**/*.vue"
+      instructions: |
+        Revisa componentes y páginas Nuxt 4 del panel administrativo.
+        - Usa Vue 3 con Options API (`data`, `computed`, `methods`, `mounted`, `watch`). No debe haber `<script setup>` ni Composition API en componentes/páginas, salvo plugins o archivos técnicos justificados.
+        - El proyecto es JavaScript, sin TypeScript.
+        - Mantén el diseño Metronic 9.6: clases `kt-*`, iconos Keenicons `ki-*` o Iconify, tokens de Tailwind y variables CSS de `app/assets/css/main.css`. No editar el CSS compilado de `public/metronic`.
+        - Verifica accesibilidad: labels, `aria-*`, navegación por teclado, focus visible, contraste en tema claro y oscuro, y modales con manejo de foco/scroll.
+        - Revisa comportamiento responsive y que no se rompa el layout móvil.
+        - Usa siempre `useApi()` para llamadas al backend. No escribas URLs absolutas de Laravel ni expongas `NUXT_BACKEND_URL`.
+        - El backend responde `{ status, message, data }`; consume `response.data` y muestra errores de validación (`data.errors`) y `message` correctamente.
+        - Las vistas de registros deben mantener el mixin `livePolling` y `refreshData({ silent })`.
+        - Las notificaciones y confirmaciones deben pasar por `app/utils/alerta.js` (SweetAlert2). No introduzcas `window.confirm`, `window.prompt`, `alert()` ni otra librería de toasts.
+        - Las tablas de datos deben usar `AppDataTable` con TanStack Table y la paginación `AppPagination`; no dupliques tablas HTML ni paginadores manuales.
+        - Los selects deben usar `AppSelect`; conserva el comportamiento de ocultar el texto seleccionado al escribir, la creación local `nuevo:` y la carga remota paginada.
+        - No agregues dependencias sin justificarlo.
+    - path: "app/pages/blog/**/*.vue"
+      instructions: |
+        Revisa específicamente el módulo de blog del admin.
+        - El editor de publicaciones no debe incluir sección SEO, minutos de lectura, campo de orden ni "elegir de la galería".
+        - Los estados editables son solo borrador, programado y publicado; archivado es soft delete con restauración, no un estado seleccionable.
+        - Debe existir un único botón de guardado y la galería debe combinar portada, imágenes inline del contenido e imágenes solo de galería.
+        - La imagen de portada debe ser un contenedor clicable/dropzone sin botón separado de subida.
+        - El borrador local se guarda por usuario y publicación en `localStorage`; al guardar en backend debe limpiarse.
+        - Mantén las confirmaciones de archivado/eliminación con SweetAlert2.
+    - path: "app/components/**/*.vue"
+      instructions: |
+        Revisa componentes reutilizables y modales. Mantén separación de responsabilidades, props/emits claros, sin lógica de red innecesaria dentro de componentes de presentación y sin efectos secundarios al importar módulos.
+    - path: "app/stores/**/*.js"
+      instructions: |
+        Revisa stores Pinia con sintaxis de opciones. Valida el manejo de estado, persistencia en `localStorage` y recuperación segura ante JSON inválido o cuota excedida.
+    - path: "app/utils/**/*.js"
+      instructions: |
+        Revisa utilidades globales, en especial `alerta.js` (wrapper de SweetAlert2) y `scrollLock.js`. Evita romper el bloqueo de scroll con modales anidados.
+    - path: "app/composables/**/*.js"
+      instructions: |
+        Verifica que `useApi()` mantenga el token y el contrato de peticiones. No expongas secretos ni cambies la base `/backend` sin justificarlo.
+
+  tools:
+    eslint:
+      enabled: false
+    biome:
+      enabled: false
+    stylelint:
+      enabled: false
+    oxc:
+      enabled: false
+    gitleaks:
+      enabled: true
+    trufflehog:
+      enabled: false
+    semgrep:
+      enabled: true
+    osvScanner:
+      enabled: true
+    dotenvLint:
+      enabled: true
+    github-checks:
+      enabled: true
+    actionlint:
+      enabled: true
+    shellcheck:
+      enabled: false
+    markdownlint:
+      enabled: false
+    yamllint:
+      enabled: true
+    htmlhint:
+      enabled: false
+
+chat:
+  auto_reply: true
+  art: false
